@@ -86,7 +86,7 @@ GITHUB_TOKEN=ghp_exampleTokenString1234567890abcdefghi
 DATABASE_URL=postgresql://user:password@localhost:5432/database
 ```
 
-**Status**: ✅ Clearly marked as examples in filename
+**Status**: OK - Clearly marked as examples in filename
 
 ---
 
@@ -99,7 +99,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/database
 - Staging PostgreSQL password: `St@g1ng_P@ssw0rd_123`
 - Redis passwords with special characters
 
-**Status**: ⚠️ **Should add `# TEST DATA` comment at top of file**
+**Status**: NEEDS ATTENTION - **Should add `# TEST DATA` comment at top of file**
 
 ---
 
@@ -115,7 +115,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/database
 - JWT secret
 - SendGrid API key
 
-**Status**: ⚠️ **Should add `# TEST DATA` comment at top of file**
+**Status**: NEEDS ATTENTION - **Should add `# TEST DATA` comment at top of file**
 
 ---
 
@@ -129,7 +129,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/database
 - JWT secrets
 - Third-party service credentials
 
-**Status**: ⚠️ **Should add `// TEST DATA` comment at top of file**
+**Status**: NEEDS ATTENTION - **Should add `// TEST DATA` comment at top of file**
 
 ---
 
@@ -142,7 +142,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/database
 - Database password as variable default
 - GitHub token as default variable
 
-**Status**: ⚠️ **Should add `# TEST DATA` comment at top of file**
+**Status**: NEEDS ATTENTION - **Should add `# TEST DATA` comment at top of file**
 
 ---
 
@@ -156,7 +156,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/database
 - API keys
 - Service tokens
 
-**Status**: ✅ Clear from directory name (`test/`) that this is test data
+**Status**: OK - Clear from directory name (`test/`) that this is test data
 
 ---
 
@@ -167,7 +167,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/database
 **Contains**:
 - Partial RSA private key (intentionally incomplete to avoid false positives)
 
-**Status**: ⚠️ **Should add comment at top explaining this is test data**
+**Status**: NEEDS ATTENTION - **Should add comment at top explaining this is test data**
 
 ---
 
@@ -180,21 +180,11 @@ DATABASE_URL=postgresql://user:password@localhost:5432/database
 - Database connection URLs
 - Service credentials
 
-**Status**: ⚠️ **Should add `# TEST DATA` comment at top of file**
+**Status**: NEEDS ATTENTION - **Should add `# TEST DATA` comment at top of file**
 
 ## Recommendations for Clarity
 
-To make it absolutely clear that these are test fixtures, consider:
-
-1. **Add Header Comments**: Add clear `# TEST DATA - NOT REAL CREDENTIALS` comments to all files
-2. **Create Separate Branch**: Maintain test fixtures in a dedicated `test-data` branch
-3. **Add README in Each Directory**: Place README files in `config/`, `keys/`, `scripts/`, and `test/` directories
-4. **Update .gitignore**: Add patterns to ignore real credentials while preserving test data
-5. **Documentation**: Reference this file from main README
-
-## Sample Header Comment
-
-For files containing test data, add this header:
+Files containing test secrets should include a clearly visible header comment noting they are test data. For example:
 
 ```
 # ===================================================================
@@ -228,9 +218,26 @@ While this repository contains intentional test secrets, **never commit real sec
 
 ## Testing Workflow
 
+### Self-Scan Workflow
+
+The **self-scan** workflow (`Actions → Self-Scan Test → Run workflow`) runs on every push and validates end-to-end:
+- Scans this repository's `test/fixtures/` test secrets
+- Asserts a minimum of **20 findings** are detected
+- Runs the full 4-job pipeline (plan → scan → summarize → workflow-summary)
+
+### Unit Tests
+
+The scanner has **122 unit tests** covering severity classification, label generation, hash deduplication, NDJSON loading, issue body generation, summary output, and end-to-end processing:
+
+```bash
+python3 -m pytest test_trufflehog_scanner.py -v
+```
+
+### Expectations
+
 When testing TruffleHog against this repository:
 
-1. **Expected Behavior**: TruffleHog should detect 50+ findings
+1. **Expected Behavior**: TruffleHog should detect 20+ findings (the self-scan workflow validates ≥ 20)
 2. **Verified Secrets**: Some secrets may show as "verified=false" (expected for fake data)
 3. **Detectors Triggered**: AWS, GitHub, PostgreSQL, Slack, Stripe, JWT, SSH, and more
 4. **False Positives**: Use `.github/trufflehog/false_positives.txt` to suppress known test data
@@ -256,7 +263,7 @@ If you discover what appears to be a **real** secret (not listed here as test da
 
 ---
 
-**Last Updated**: 2025-10-28
+**Last Updated**: 2025-07-16
 **Maintained By**: TruffleHogz Contributors
 
 ## References

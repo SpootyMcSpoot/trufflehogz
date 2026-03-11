@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
-# ===================================================================
-# TEST DATA - NOT REAL CREDENTIALS
-# ===================================================================
-# This file contains intentional fake secrets for TruffleHog testing.
-# These credentials have never been valid and pose no security risk.
-# See TEST_FIXTURES.md for more information.
-# ===================================================================
 """
-Production deployment script (TEST FIXTURE)
+Production deployment script
 """
 
+import os
 import boto3
 import requests
 
