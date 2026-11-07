@@ -1,15 +1,68 @@
 version: 2
 updates:
-  - package-ecosystem: "pip"
-    directory: "/"
+- package-ecosystem: pip
+  directory: /
+  multi-ecosystem-group: weekly-patches
+  patterns:
+  - '*'
+  ignore:
+  - dependency-name: '*'
+    update-types:
+    - version-update:semver-major
+    - version-update:semver-minor
+  allow:
+  - dependency-type: direct
+    update-types:
+    - version-update:semver-patch
+- package-ecosystem: github-actions
+  directory: /
+  multi-ecosystem-group: weekly-patches
+  patterns:
+  - '*'
+  ignore:
+  - dependency-name: '*'
+    update-types:
+    - version-update:semver-major
+    - version-update:semver-minor
+  allow:
+  - dependency-type: direct
+    update-types:
+    - version-update:semver-patch
+- package-ecosystem: docker-compose
+  directory: /
+  multi-ecosystem-group: weekly-patches
+  patterns:
+  - '*'
+  ignore:
+  - dependency-name: '*'
+    update-types:
+    - version-update:semver-major
+    - version-update:semver-minor
+  allow:
+  - dependency-type: direct
+    update-types:
+    - version-update:semver-patch
+- package-ecosystem: terraform
+  directory: /terraform
+  multi-ecosystem-group: weekly-patches
+  patterns:
+  - '*'
+  ignore:
+  - dependency-name: '*'
+    update-types:
+    - version-update:semver-major
+    - version-update:semver-minor
+  allow:
+  - dependency-type: direct
+    update-types:
+    - version-update:semver-patch
+multi-ecosystem-groups:
+  weekly-patches:
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
+      interval: weekly
+      day: monday
+      time: 09:00
+      timezone: America/Los_Angeles
+    open-pull-requests-limit: 1
     commit-message:
-      prefix: "ci"
+      prefix: ci
