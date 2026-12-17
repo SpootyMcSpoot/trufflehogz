@@ -1,6 +1,6 @@
 # TruffleHog Organization Scanner
 
-> **Automated secret scanning for GitHub organizations — with parallel scan jobs.**
+> **Automated secret scanning for GitHub organizations with parallel scan jobs.**
 
 GitHub Actions workflows that scan multiple GitHub organizations with [TruffleHog OSS](https://github.com/trufflesecurity/trufflehog), create issues for findings, and generate actionable summaries.
 
@@ -114,6 +114,7 @@ flowchart TD
 ## Repository Structure
 
 - `trufflehog_scanner.py` is the CLI used locally and by GitHub Actions.
+- `trufflehogz/` groups NDJSON parsing and deduplication (`findings.py`), detector rules (`policy.py`), and Markdown summaries and issue bodies (`report.py`). Keep this package alongside the CLI.
 - `tests/` contains the Python suite, synthetic scan fixtures and example projects.
 - `docs/` contains setup, configuration and remediation guides.
 - `.github/` contains workflows, scanning rules and dependency update settings.
