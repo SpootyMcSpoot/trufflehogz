@@ -384,7 +384,7 @@ jobs:
             echo ""
             echo "## Purpose"
             echo "This workflow validates:"
-            echo "- TruffleHog can detect test fixtures in \`test/fixtures/\`"
+            echo "- TruffleHog can detect test fixtures in \`tests/fixtures/\`"
             echo "- The scanner workflow logic (plan → scan → summarize) works correctly"
             echo "- The \`trufflehog_scanner.py\` script processes findings correctly"
             echo ""

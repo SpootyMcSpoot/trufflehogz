@@ -29,7 +29,7 @@ updates:
     update-types:
     - version-update:semver-patch
 - package-ecosystem: docker-compose
-  directory: /
+  directory: /tests/examples
   multi-ecosystem-group: weekly-patches
   patterns:
   - '*'
@@ -43,7 +43,7 @@ updates:
     update-types:
     - version-update:semver-patch
 - package-ecosystem: terraform
-  directory: /terraform
+  directory: /tests/examples/terraform
   multi-ecosystem-group: weekly-patches
   patterns:
   - '*'

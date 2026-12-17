@@ -406,7 +406,7 @@ jobs:
       - name: Run pytest
         run: |
           set -euo pipefail
-          python3 -m pytest test_trufflehog_scanner.py -v --tb=short 2>&1 | tee test-results.txt
+          python3 -m pytest tests -v --tb=short 2>&1 | tee test-results.txt
           RESULT=${PIPESTATUS[0]}
 
           # Extract summary line

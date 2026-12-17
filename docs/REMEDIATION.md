@@ -184,7 +184,7 @@ echo ".env" >> .gitignore
 ---
 
 **See also**:
-- [README.md](README.md) - Overview and full configuration reference
+- [README.md](../README.md) - Overview and full configuration reference
 - [SETUP.md](SETUP.md) - Authentication setup
 - [CONFIGURATION.md](CONFIGURATION.md) - Preset examples
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) - Performance tuning

@@ -2,7 +2,7 @@
 
 Configuration reference for TruffleHog Organization Scanner.
 
-See the [README](README.md) for a full configuration reference. This document focuses on preset examples and tuning guidance.
+See the [README](../README.md) for a full configuration reference. This document focuses on preset examples and tuning guidance.
 
 ## Workflow Inputs
 
@@ -117,7 +117,7 @@ max_finding_log_lines: 1000
 ---
 
 **See also**:
-- [README.md](README.md) - Overview and full configuration reference
+- [README.md](../README.md) - Overview and full configuration reference
 - [SETUP.md](SETUP.md) - Authentication setup
 - [REMEDIATION.md](REMEDIATION.md) - Secrets remediation
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) - Performance tuning

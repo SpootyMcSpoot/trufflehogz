@@ -44,7 +44,7 @@ jobs:
           ARGS=(scan --config "auto")
           ARGS+=(--json --output semgrep-results.json)
           ARGS+=(--severity "WARNING")
-          ARGS+=(--exclude "test/fixtures")
+          ARGS+=(--exclude "tests/fixtures")
           ARGS+=(.)
 
           echo "Running: semgrep ${ARGS[*]}"

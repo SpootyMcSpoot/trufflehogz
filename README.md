@@ -1,8 +1,8 @@
 # TruffleHog Organization Scanner
 
-> **Automated secret scanning for GitHub organizations — 40-80% faster with intelligent sharding.**
+> **Automated secret scanning for GitHub organizations — with parallel scan jobs.**
 
-Production-ready GitHub Actions workflows that scan multiple GitHub organizations with [TruffleHog OSS](https://github.com/trufflesecurity/trufflehog), create issues for findings, and generate actionable summaries.
+GitHub Actions workflows that scan multiple GitHub organizations with [TruffleHog OSS](https://github.com/trufflesecurity/trufflehog), create issues for findings, and generate actionable summaries.
 
 ---
 
@@ -34,8 +34,8 @@ Go to **Settings → Secrets and variables → Actions → Secrets** and add one
 
 | Method | Secrets to Add | Guide |
 |--------|---------------|-------|
-| **GitHub App** (recommended) | `GH_APP_ID`, `GH_APP_PRIVATE_KEY`, `GH_APP_INSTALLATION_ID` | [GITHUB_APP_SETUP.md](GITHUB_APP_SETUP.md) |
-| **PAT** (fallback) | `GH_PAT` with `repo` + `read:org` scopes | [SETUP.md](SETUP.md) |
+| **GitHub App** (recommended) | `GH_APP_ID`, `GH_APP_PRIVATE_KEY`, `GH_APP_INSTALLATION_ID` | [GITHUB_APP_SETUP.md](docs/GITHUB_APP_SETUP.md) |
+| **PAT** (fallback) | `GH_PAT` with `repo` + `read:org` scopes | [SETUP.md](docs/SETUP.md) |
 
 ### 2. Set Target Organizations
 
@@ -113,28 +113,10 @@ flowchart TD
 
 ## Repository Structure
 
-```
-.github/
-  dependabot.yml              # Automated dependency updates (pip + github-actions)
-  trufflehog/
-    false_positives.txt        # Regex patterns for false-positive suppression
-  workflows/
-    trufflehog-org-scan.yml    # Main org-wide scan workflow
-    self-scan.yml              # Self-test scan against this repo
-    pr-validation.yml          # 6-stage PR gate
-    lint-workflows.yml         # actionlint + ghalint
-    security-baseline-check.yml # Permissions/SHA/timeouts audit
-scripts/
-  deploy.py                   # Deployment helper (test fixture)
-test/
-  fixtures/                   # Intentional test secrets for validation
-  test-config.json            # Test configuration with sample credentials
-trufflehog_scanner.py         # Main scanner script (~1950 lines)
-test_trufflehog_scanner.py    # Unit tests (167 tests)
-requirements.txt              # Python dependencies (PyJWT, cryptography, pytest)
-```
-
----
+- `trufflehog_scanner.py` is the CLI used locally and by GitHub Actions.
+- `tests/` contains the Python suite, synthetic scan fixtures and example projects.
+- `docs/` contains setup, configuration and remediation guides.
+- `.github/` contains workflows, scanning rules and dependency update settings.
 
 ## Workflows
 
@@ -424,12 +406,12 @@ Add regex patterns to `.github/trufflehog/false_positives.txt` (one per line, `#
 postgres://username:password@hostname:\d+/
 
 # Test fixture files
-file=.*test/fixtures/.*
+file=.*tests/fixtures/.*
 ```
 
 Patterns match against: `detector=<name> | verified=<bool> | repo=<owner/name> | file=<path> | redacted=<token>`
 
-See [CONFIGURATION.md](CONFIGURATION.md) for preset examples (daily, weekly, deep scan, large orgs).
+See [CONFIGURATION.md](docs/CONFIGURATION.md) for preset examples (daily, weekly, deep scan, large orgs).
 
 ---
 
@@ -488,15 +470,15 @@ python3 trufflehog_scanner.py \
 
 ```bash
 pip install -r requirements.txt
-python3 -m pytest test_trufflehog_scanner.py -v
+python3 -m pytest tests -v
 ```
 
-**167 tests** covering: severity classification, label generation, hash deduplication, NDJSON loading,
+The suite covers severity classification, label generation, hash deduplication, NDJSON loading,
 issue body generation, summary output, GHClient API calls, rate limiting, multi-org authentication, post-creation verification, and end-to-end `process_repo` flows.
 
 ### Self-Scan Workflow
 
-The `self-scan` workflow runs on every push and scans this repository's `test/fixtures/` directory.
+The `self-scan` workflow runs on every push and scans the repository filesystem, including `tests/fixtures/`.
 It validates:
 - TruffleHog detects the expected test secrets (minimum 20 findings)
 - The 4-job pipeline (plan → scan → summarize → workflow-summary) completes successfully
@@ -506,7 +488,7 @@ Trigger manually: **Actions → Self-Scan Test → Run workflow**
 
 ### Test Fixtures
 
-The `test/fixtures/` directory contains **intentional fake secrets** across 6 file types:
+The `tests/fixtures/` directory contains **intentional fake secrets** across 6 file types:
 
 | File | Secrets | Types |
 |------|---------|-------|
@@ -515,9 +497,9 @@ The `test/fixtures/` directory contains **intentional fake secrets** across 6 fi
 | `dotenv.sample` | Database, API keys, JWT secrets | `.env` format |
 | `gcp-service-account.json` | GCP service account private key | JSON key file |
 | `test_rsa_key.pem` | RSA private key | PEM format |
-| `../test-config.json` | AWS, GitHub, Stripe, Slack, GCP, DB credentials | JSON config |
+| `test-config.json` | AWS, GitHub, Stripe, Slack, GCP, DB credentials | JSON config |
 
-See [TEST_FIXTURES.md](TEST_FIXTURES.md) for full details.
+See [TEST_FIXTURES.md](docs/TEST_FIXTURES.md) for full details.
 
 ---
 
@@ -533,7 +515,7 @@ When the scanner finds secrets:
 
 Created issues include detector-specific rotation steps for **12 detector types** (AWS IAM, GCP service accounts, Azure, GitHub tokens, Slack, SSH, Stripe, SendGrid, Kubernetes, Docker, Twilio, Private Key).
 
-See [REMEDIATION.md](REMEDIATION.md) for the complete guide with commands.
+See [REMEDIATION.md](docs/REMEDIATION.md) for the complete guide with commands.
 
 ---
 
@@ -550,7 +532,7 @@ See [REMEDIATION.md](REMEDIATION.md) for the complete guide with commands.
 | **Summary says issues created but none exist** | Check `DEFAULT_OPEN_ISSUES` variable -- scheduled runs use this, not the UI input. If unset, scans run in `--dry-run` mode silently |
 | **Verify setup works** | Run `self-scan` workflow manually — validates TruffleHog + scanner end-to-end |
 
-See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for detailed solutions and performance tuning.
+See [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for detailed solutions and performance tuning.
 
 ---
 
@@ -643,12 +625,12 @@ This scanner directly supports or contributes to the following [NIST SP 800-53 R
 
 | Document | Description |
 |----------|-------------|
-| [SETUP.md](SETUP.md) | Authentication setup (GitHub App overview, PAT creation, org configuration) |
-| [GITHUB_APP_SETUP.md](GITHUB_APP_SETUP.md) | GitHub App authentication — creation, permissions, installation |
-| [CONFIGURATION.md](CONFIGURATION.md) | Preset examples (daily, weekly, deep scan, large orgs, baseline) |
-| [REMEDIATION.md](REMEDIATION.md) | Step-by-step secrets remediation with git-filter-repo |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Performance tuning, common issues, monitoring |
-| [TEST_FIXTURES.md](TEST_FIXTURES.md) | Test secrets documentation and validation |
+| [SETUP.md](docs/SETUP.md) | Authentication setup (GitHub App overview, PAT creation, org configuration) |
+| [GITHUB_APP_SETUP.md](docs/GITHUB_APP_SETUP.md) | GitHub App authentication — creation, permissions, installation |
+| [CONFIGURATION.md](docs/CONFIGURATION.md) | Preset examples (daily, weekly, deep scan, large orgs, baseline) |
+| [REMEDIATION.md](docs/REMEDIATION.md) | Step-by-step secrets remediation with git-filter-repo |
+| [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Performance tuning, common issues, monitoring |
+| [TEST_FIXTURES.md](docs/TEST_FIXTURES.md) | Test secrets documentation and validation |
 
 ## Resources
 

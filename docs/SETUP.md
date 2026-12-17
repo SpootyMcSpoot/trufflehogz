@@ -136,7 +136,7 @@ file=.*README(\.md|\.rst)?$
 ---
 
 **See also**:
-- [README.md](README.md) - Overview and full configuration reference
+- [README.md](../README.md) - Overview and full configuration reference
 - [GITHUB_APP_SETUP.md](GITHUB_APP_SETUP.md) - GitHub App authentication setup
 - [CONFIGURATION.md](CONFIGURATION.md) - Preset examples
 - [REMEDIATION.md](REMEDIATION.md) - Secrets remediation

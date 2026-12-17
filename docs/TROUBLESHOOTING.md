@@ -60,7 +60,7 @@ Performance optimization and issue resolution guide.
 **Run the self-scan workflow** (**Actions → Self-Scan Test → Run workflow**) to validate end-to-end:
 - Confirms TruffleHog + scanner script are working correctly
 - Runs all 4 jobs (plan → scan → summarize → workflow-summary)
-- Should detect ≥ 20 test secrets from `test/fixtures/`
+- Should detect ≥ 20 test secrets from `tests/fixtures/`
 - If self-scan passes but org-scan fails, the issue is likely auth or org-specific
 
 ## Common Issues
@@ -122,7 +122,7 @@ Performance optimization and issue resolution guide.
 ---
 
 **See also**:
-- [README.md](README.md) - Overview and full configuration reference
+- [README.md](../README.md) - Overview and full configuration reference
 - [SETUP.md](SETUP.md) - Authentication setup
 - [GITHUB_APP_SETUP.md](GITHUB_APP_SETUP.md) - GitHub App auth with troubleshooting
 - [CONFIGURATION.md](CONFIGURATION.md) - Preset examples
