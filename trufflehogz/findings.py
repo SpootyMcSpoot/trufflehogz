@@ -298,27 +298,23 @@ def load_errors_ndjson(path):
 
 
 def compute_findings_hash(items: List[Dict[str, Any]]) -> str:
-    """Deterministic 8-char hex hash of a set of findings.
+    """Preserve verified-only issue titles, including legacy records without a flag."""
+    locations = [
+        (
+            item.get("file", ""),
+            item.get("line", -1),
+            item.get("commit", ""),
+            item.get("verified", True) is True,
+        )
+        for item in items
+    ]
+    locations.sort(key=lambda row: (row[0], row[1] is None, row[1], row[2] or "", row[2] is None, row[3]))
 
-    The hash is derived from a sorted, canonical representation of all
-    locations (file, line, commit). This means:
-    - Same findings in different order produce the same hash.
-    - Adding or removing a finding changes the hash.
-    - The hash appears in the issue title for deduplication.
-    """
-    # Create a stable, sorted representation of all findings
-    stable_items = []
-    for item in items:
-        # Use key characteristics: file, line, commit
-        stable_items.append((item.get("file", ""), item.get("line", -1), item.get("commit", "")))
-
-    # Sort to ensure deterministic ordering
-    stable_items.sort(key=lambda row: (row[0], row[1] is None, row[1], row[2] or "", row[2] is None))
-
-    # Hash the representation
     hasher = hashlib.sha256()
-    for file, line, commit in stable_items:
-        hasher.update(f"{file}:{line}:{commit}".encode("utf-8"))
-
-    # Return first 8 characters (short but unique enough)
+    if all(verified for _, _, _, verified in locations):
+        for file, line, commit, _ in locations:
+            hasher.update(f"{file}:{line}:{commit}".encode("utf-8"))
+    else:
+        # Bind status to each location so a suppression cannot hide a later verification.
+        hasher.update(json.dumps(locations, separators=(",", ":")).encode("utf-8"))
     return hasher.hexdigest()[:8]

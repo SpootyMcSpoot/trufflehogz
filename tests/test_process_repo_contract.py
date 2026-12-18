@@ -108,6 +108,25 @@ class TestCommentCommandException:
 
 
 class TestDedupShortCircuits:
+    def test_unverified_suppression_does_not_hide_later_verification(self, gh):
+        item = dict(detector="Example", file="a.py", line=3, commit="abc")
+        pending = [dict(item, verified=False)]
+        verified = [dict(item, verified=True)]
+        assert ts.compute_findings_hash(verified) == ts.compute_findings_hash([item]) == "8f98fc0b"
+        gh.get_suppressed_hashes.return_value = {ts.compute_findings_hash(pending)}
+
+        assert ts.process_repo("o/r", pending, gh, "[TH]", "", None, False) == ("o/r", None)
+        assert ts.process_repo("o/r", verified, gh, "[TH]", "", None, False) == ("o/r", True)
+        gh.create_issue.assert_called_once()
+        assert gh.create_issue.call_args.args[1] == "[TH] Secrets scan report (8f98fc0b)"
+
+    def test_mixed_hash_tracks_which_location_was_verified(self):
+        first = dict(file="a.py", verified=False)
+        second = dict(file="b.py", verified=True)
+        original = ts.compute_findings_hash([first, second])
+        assert original == ts.compute_findings_hash([second, first])
+        assert original != ts.compute_findings_hash([dict(first, verified=True), dict(second, verified=False)])
+
     def test_suppression_hash_hit_returns_none(self, gh, items):
         # Make any computed hash a suppressed one
         gh.get_suppressed_hashes.return_value = {

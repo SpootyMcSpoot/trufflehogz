@@ -145,7 +145,7 @@ The `trufflehog_scanner.py` script processes TruffleHog NDJSON output into actio
 | **Severity classification** | Maps 17 detector types to 4 levels: CRITICAL, HIGH, MEDIUM, LOW |
 | **Detector-specific remediation** | 12 detector types with step-by-step rotation guides embedded in issues |
 | **Hash-based deduplication** | Deterministic SHA-256 of findings prevents duplicate issues across runs |
-| **Verified + unverified tracking** | Full breakdown in summaries; issues created only for verified findings |
+| **Verified + unverified tracking** | Summaries show both groups. Issues include verified findings by default. |
 | **POST-first label strategy** | Creates labels via POST, falls back gracefully on 422 (already exists) |
 | **Single-pass NDJSON processing** | One file read for all summary stats and breakdowns |
 | **False-positive suppression** | Regex patterns from `.github/trufflehog/false_positives.txt` |
@@ -170,7 +170,7 @@ trufflehog_scanner.py [options]
 | `--scanner-repo OWNER/REPO` | Repository with remediation docs (linked in issues) | — |
 | `--dry-run` | Log actions without creating issues or calling GitHub API | `false` |
 | `--write-summary` | Write markdown to `$GITHUB_STEP_SUMMARY` | `false` |
-| `--include-unverified` | Process unverified findings (appear in summary, not issues) | `false` |
+| `--include-unverified` | Include unverified findings in issues for testing | `false` |
 | `--target-repo OWNER/REPO` | Create all issues in this repo instead of per-finding repo | — |
 | `--force-create` | Skip deduplication checks and always create issues | `false` |
 | `--summary-detailed` | Include per-finding rows in the workflow summary | `false` |
@@ -200,7 +200,7 @@ trufflehog_scanner.py [options]
 Enable with `open_issues: true` in the workflow dispatch UI, or set `DEFAULT_OPEN_ISSUES: true` as a repository variable.
 
 **Title format**: `[TruffleHog] Secrets scan report (<hash>)`
-- The `<hash>` is a deterministic SHA-256 of the findings set — same findings always produce the same title.
+- The title uses the first eight hexadecimal characters of a SHA-256 digest. Verified-only reports retain the existing file, line and commit hash. Reports containing unverified findings also encode verification status per location.
 
 **Labels**: `security`, `tool:trufflehog`, `<highest-severity>` (e.g. `sec:critical`), `needs-triage`
 
@@ -217,7 +217,7 @@ Enable with `open_issues: true` in the workflow dispatch UI, or set `DEFAULT_OPE
 - Git history cleanup commands (rebase + git-filter-repo)
 - **Response Options** section with suppression labels, comment commands, and manual regex instructions
 
-> Issues are created **only for verified findings**. Unverified findings appear in the workflow summary.
+> By default, issues include only verified findings. The summary includes both groups. With `--include-unverified`, a verified record wins over an unverified duplicate. Older issues created with this flag may be reported again because their hashes did not distinguish verification status.
 
 ### Restricting Issue Creation to Specific Orgs
 
