@@ -330,7 +330,7 @@ def build_issue_body(
     FP suppression guide (I6), scan timestamp (I7), and hash explanation (I8)."""
     count_text = "1 verified secret" if len(items) == 1 else f"{len(items)} verified secrets"
     # Adjust text if using --include-unverified (items may be unverified)
-    has_unverified = any(not it.get("verified", True) for it in items)
+    has_unverified = any(it.get("verified") is not True for it in items)
     if has_unverified or (len(items) > 0 and items[0].get("original_repo")):
         count_text = "1 finding" if len(items) == 1 else f"{len(items)} findings"
 
@@ -391,7 +391,7 @@ def build_issue_body(
         redacted_display = f"`{redacted[:40]}`" if redacted else ""
 
         # I4: Verified status
-        ver_display = "✅" if it.get("verified", False) else "❓"
+        ver_display = "✅" if it.get("verified") is True else "❓"
 
         # Format link as markdown to make it clickable
         link_display = f"[View]({link_url})" if link_url else ""

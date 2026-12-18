@@ -246,10 +246,9 @@ def load_findings(
     """Read NDJSON and return findings grouped by repo, filtered to Verified==True (or all if include_unverified) and not excluded, de-duped.
 
     If allow_no_repo is True, findings without repo metadata are grouped under '_filesystem_' (useful for filesystem scans with --target-repo).
-    Now includes 'redacted' and 'verified' fields for richer issue content (I3, I4).
+    A verified record takes precedence over an unverified duplicate in either input order.
     """
-    findings_by_repo: Dict[str, List[Dict[str, Any]]] = {}
-    seen = set()
+    by_repo = {}
 
     verified_only = not include_unverified
     for obj in iter_ndjson(ndjson_path, verified_only=verified_only, exclude_regexes=exclude_regexes):
@@ -266,17 +265,17 @@ def load_findings(
             "line": line_no(obj),
             "commit": commit_sha(obj),
             "redacted": obj.get("Redacted") or "",
-            "verified": obj.get("Verified", False),
+            "verified": obj.get("Verified") is True,
         }
 
         key = make_finding_key(repo, item["detector"], item["file"], item["line"], item["commit"])
-        if key not in seen:
-            seen.add(key)
-            findings_by_repo.setdefault(repo, []).append(item)
+        records = by_repo.setdefault(repo, {})
+        if key not in records or (item["verified"] and not records[key]["verified"]):
+            records[key] = item
 
     mode = "verified and not excluded" if verified_only else "all (including unverified), not excluded"
-    logging.info("Loaded findings for %d repo(s) (%s)", len(findings_by_repo), mode)
-    return findings_by_repo
+    logging.info("Loaded findings for %d repo(s) (%s)", len(by_repo), mode)
+    return {repo: list(records.values()) for repo, records in by_repo.items()}
 
 
 def ndjson_stats(path: str, exclude_regexes: List[re.Pattern], org: str) -> Tuple[int, int, int, int]:
