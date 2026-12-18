@@ -61,44 +61,9 @@ The workflow runs automatically every **Sunday at 4 PM PST** (Monday 00:00 UTC) 
 
 ## How It Works
 
-```mermaid
-flowchart TD
-    Start([Workflow Triggered]) --> Plan[1. plan<br/>Count repos per org<br/>Calculate optimal shards]
-    Plan --> S1[2a. scan shard 1]
-    Plan --> S2[2b. scan shard 2]
-    Plan --> SN[2c. scan shard N]
-    
-    subgraph Feedback["Feedback Loop (Active)"]
-        Labels[Issue Labels]
-        Comments[Comment Commands]
-        IFW[issue-feedback.yml]
-        Comments --> IFW --> Labels
-    end
+![The workflow plans parallel scans, merges findings, checks suppression labels before opening issues, and publishes a summary.](docs/scan-workflow.svg)
 
-    S1 --> Summarize[3. summarize-org<br/>Merge NDJSON · Filter FPs<br/>Check Suppressed Hashes<br/>Generate summary · Create issues]
-    S2 --> Summarize
-    SN --> Summarize
-    Labels -.->|Suppression Check| Summarize
-    
-    Summarize --> WS[4. workflow-summary<br/>Config table · Metrics · Links]
-    WS --> End([Complete])
-
-    style Start fill:#1b5e20,stroke:#1b5e20,color:#fff
-    style End fill:#1b5e20,stroke:#1b5e20,color:#fff
-    style Plan fill:#0d47a1,stroke:#0d47a1,color:#fff
-    style S1 fill:#4a148c,stroke:#4a148c,color:#fff
-    style S2 fill:#4a148c,stroke:#4a148c,color:#fff
-    style SN fill:#4a148c,stroke:#4a148c,color:#fff
-    style Summarize fill:#880e4f,stroke:#880e4f,color:#fff
-    style WS fill:#006064,stroke:#006064,color:#fff
-    style Feedback fill:#212121,stroke:#e65100,stroke-dasharray: 5 5,color:#fff
-    style Labels fill:#e65100,stroke:#e65100,color:#fff
-    style Comments fill:#e65100,stroke:#e65100,color:#fff
-    style IFW fill:#e65100,stroke:#e65100,color:#fff
-    linkStyle 9 stroke:#e65100,stroke-width:2px;
-```
-
-**Sharding**: Repos are distributed across parallel shards (default: modulo distribution). Each shard scans its repos concurrently, then uploads NDJSON artifacts. The summarize job merges results, deduplicates, and optionally creates issues.
+The workflow resolves the organization list and divides each organization’s repositories into parallel scan jobs. Each job uploads its findings as NDJSON. The scanner merges the results, filters false positives and checks [issue feedback](#issue-feedback-loop) before opening any issues. The final summary links to each organization’s results.
 
 ### Performance
 

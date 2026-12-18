@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="516" viewBox="0 0 800 516" role="img" aria-labelledby="title desc">
+  <title id="title">TruffleHog organization scan</title>
+  <desc id="desc">Resolve organizations and plan parallel scan shards. Merge results and check issue labels, including labels set by comment commands, before creating issues. Publish the workflow summary.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="800" height="516" rx="16" fill="#f1f5f9"/>
+  <g fill="none" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)">
+    <path d="M296 92V112H108V134"/>
+    <path d="M296 92V134"/>
+    <path d="M296 112H484V134"/>
+    <path d="M108 192V224H296V254"/>
+    <path d="M484 192V224H296V254"/>
+    <path d="M679 150V192"/>
+    <path d="M679 244V309H568" stroke-dasharray="6 5"/>
+    <path d="M296 362V404"/>
+  </g>
+  <path d="M296 192V224" stroke="#475569" stroke-width="2.5"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" fill="white">
+    <rect x="28" y="20" width="536" height="72" rx="10" fill="#0d47a1"/>
+    <text x="296" y="49" font-weight="bold">Resolve organizations and plan</text>
+    <text x="296" y="74">Count repositories and assign scan shards</text>
+    <g fill="#4a148c">
+      <rect x="28" y="136" width="160" height="56" rx="9"/>
+      <rect x="216" y="136" width="160" height="56" rx="9"/>
+      <rect x="404" y="136" width="160" height="56" rx="9"/>
+    </g>
+    <text x="108" y="170">Scan shard 1</text>
+    <text x="296" y="170">Scan shard 2</text>
+    <text x="484" y="170">Scan shard N</text>
+    <rect x="28" y="256" width="536" height="106" rx="10" fill="#880e4f"/>
+    <text x="296" y="286" font-weight="bold">Summarize each organization</text>
+    <text x="296" y="314">Merge NDJSON and filter false positives</text>
+    <text x="296" y="340">Check suppressions before opening issues</text>
+    <rect x="28" y="406" width="536" height="86" rx="10" fill="#006064"/>
+    <text x="296" y="441" font-weight="bold">Publish workflow summary</text>
+    <text x="296" y="470">Configuration, metrics and links</text>
+    <text x="679" y="49" fill="#7c2d12" font-weight="bold">Issue feedback</text>
+    <rect x="588" y="78" width="182" height="72" rx="9" fill="#9a3412"/>
+    <text x="679" y="108">Comment</text>
+    <text x="679" y="132">commands</text>
+    <rect x="588" y="194" width="182" height="50" rx="9" fill="#9a3412"/>
+    <text x="679" y="225">Issue labels</text>
+  </g>
+</svg>
